@@ -1,0 +1,13 @@
+FROM ubuntu:26.04
+
+# slow and rarely changes: goes first
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+# changes often: goes last
+COPY greeting.txt .
+
+CMD ["cat", "greeting.txt"]

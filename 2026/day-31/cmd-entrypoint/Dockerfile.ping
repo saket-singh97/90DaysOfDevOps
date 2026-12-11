@@ -1,0 +1,5 @@
+FROM alpine:3.23
+
+# the tool is fixed, the target is a default I can change at docker run
+ENTRYPOINT ["ping", "-c", "2"]
+CMD ["127.0.0.1"]

@@ -1,0 +1,12 @@
+FROM ubuntu:26.04
+
+WORKDIR /app
+
+# changes often, but sits above the slow step
+COPY greeting.txt .
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+CMD ["cat", "greeting.txt"]
