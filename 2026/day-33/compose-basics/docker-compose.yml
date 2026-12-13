@@ -1,0 +1,5 @@
+services:
+  site:
+    image: nginx:alpine
+    ports:
+      - "8033:80"

@@ -1,0 +1,28 @@
+# fixed project name, so names stay the same whatever the folder is called
+name: my-blog
+
+services:
+  blogdb:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: blog
+      MYSQL_USER: blogger
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+    volumes:
+      - blog-db-data:/var/lib/mysql
+
+  blog:
+    image: wordpress:7.0-apache
+    depends_on:
+      - blogdb
+    ports:
+      - "${BLOG_PORT}:80"
+    environment:
+      WORDPRESS_DB_HOST: blogdb
+      WORDPRESS_DB_NAME: blog
+      WORDPRESS_DB_USER: blogger
+      WORDPRESS_DB_PASSWORD: ${DB_PASSWORD}
+
+volumes:
+  blog-db-data:
