@@ -1,0 +1,55 @@
+name: visit-stack
+
+services:
+  counter:
+    build: ./app
+    ports:
+      - "9034:8000"
+    environment:
+      POSTGRES_DB: visits
+      POSTGRES_USER: counter
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    networks:
+      - visit-net
+    labels:
+      stack: visit
+      role: app
+
+  postgres:
+    image: postgres:18-alpine
+    restart: always
+    environment:
+      POSTGRES_DB: visits
+      POSTGRES_USER: counter
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - visit-db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U counter -d visits"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      - visit-net
+    labels:
+      stack: visit
+      role: database
+
+  redis:
+    image: redis:8-alpine
+    networks:
+      - visit-net
+    labels:
+      stack: visit
+      role: cache
+
+networks:
+  visit-net:
+
+volumes:
+  visit-db-data:
