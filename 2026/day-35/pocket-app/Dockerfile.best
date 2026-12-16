@@ -1,0 +1,12 @@
+# stage 1: build on the small Go image
+FROM golang:1.27-alpine AS builder
+WORKDIR /src
+COPY main.go .
+RUN CGO_ENABLED=0 go build -o pocket-app main.go
+
+# stage 2: small base, my own user, no root
+FROM alpine:3.25
+RUN addgroup -S pocket && adduser -S pocket -G pocket
+COPY --from=builder /src/pocket-app /usr/local/bin/pocket-app
+USER pocket
+CMD ["pocket-app"]

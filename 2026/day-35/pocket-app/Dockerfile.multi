@@ -1,0 +1,10 @@
+# stage 1: build the program
+FROM golang:1.27 AS builder
+WORKDIR /src
+COPY main.go .
+RUN CGO_ENABLED=0 go build -o pocket-app main.go
+
+# stage 2: only the program, nothing else
+FROM scratch
+COPY --from=builder /src/pocket-app /pocket-app
+CMD ["/pocket-app"]
