@@ -1,0 +1,37 @@
+name: book-shelf
+
+services:
+  shelf:
+    build: ./app
+    image: ${DOCKERHUB_USER}/book-shelf:1.0
+    init: true
+    ports:
+      - "8036:3000"
+    environment:
+      MONGO_URL: mongodb://${MONGO_USER}:${MONGO_PASSWORD}@shelf-db:27017
+    depends_on:
+      shelf-db:
+        condition: service_healthy
+    networks:
+      - shelf-net
+
+  shelf-db:
+    image: mongo:8.0
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD}
+    volumes:
+      - shelf-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - shelf-net
+
+networks:
+  shelf-net:
+
+volumes:
+  shelf-data:
