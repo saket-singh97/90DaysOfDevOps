@@ -1,0 +1,4 @@
+FROM alpine:3.25
+# ENTRYPOINT is the fixed part, CMD is only the default word after it
+ENTRYPOINT ["echo", "hi"]
+CMD ["there"]
