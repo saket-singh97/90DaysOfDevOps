@@ -1,0 +1,8 @@
+---
+# same value, without and with quotes
+version: 1.10
+version_quoted: "1.10"
+answer: no
+answer_quoted: "no"
+port: 22:22
+port_quoted: "22:22"

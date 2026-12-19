@@ -1,0 +1,12 @@
+---
+name: Saket Singh
+role: Infrastructure and deployments, learning DevOps
+experience_years: 3
+learning: true
+tools:
+  - git
+  - docker
+  - bash
+  - aws
+  - kubernetes
+hobbies: [cricket, music]

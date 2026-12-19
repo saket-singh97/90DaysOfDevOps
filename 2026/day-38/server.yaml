@@ -1,0 +1,26 @@
+---
+# the machine that runs my Day 36 book-shelf app
+# the ip and password are examples, not real ones
+server:
+  name: shelf-server
+  ip: 192.0.2.10
+  port: 8036
+
+database:
+  host: shelf-db
+  name: shelf
+  credentials:
+    user: shelf
+    password: change-me
+
+# | keeps every line as it is
+startup_script: |
+  cd /opt/book-shelf
+  docker compose pull
+  docker compose up -d --no-build
+
+# > joins the same lines into one line
+startup_script_folded: >
+  cd /opt/book-shelf
+  docker compose pull
+  docker compose up -d --no-build
