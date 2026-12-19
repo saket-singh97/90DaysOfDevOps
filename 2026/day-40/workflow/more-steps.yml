@@ -1,0 +1,34 @@
+---
+name: My first pipeline
+
+on: push
+
+jobs:
+  greet:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get my code
+        uses: actions/checkout@v7
+
+      - name: Say hello
+        run: echo "Hello from GitHub Actions!"
+
+      - name: What time is it there?
+        run: date
+
+      - name: Which branch did I push?
+        run: echo "Branch is ${{ github.ref_name }}"
+
+      - name: Show my files
+        run: ls -a
+
+      - name: What machine is this?
+        run: |
+          echo "System is ${{ runner.os }}"
+          grep PRETTY_NAME /etc/os-release
+
+      - name: Run my script
+        run: bash hello.sh
+
+      - name: Last step
+        run: echo "I run only if every step above passed"

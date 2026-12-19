@@ -1,0 +1,14 @@
+---
+name: My first pipeline
+
+on: push
+
+jobs:
+  greet:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get my code
+        uses: actions/checkout@v7
+
+      - name: Say hello
+        run: echo "Hello from GitHub Actions!"
