@@ -1,0 +1,16 @@
+---
+name: Nightly check
+
+on:
+  schedule:
+    - cron: "0 0 * * *"
+  workflow_dispatch:
+
+jobs:
+  nightly:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Who started me?
+        run: |
+          echo "Started by: ${{ github.event_name }}"
+          date

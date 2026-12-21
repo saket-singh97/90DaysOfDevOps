@@ -1,0 +1,22 @@
+---
+name: PR check
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Which branch is this PR from?
+        env:
+          BRANCH: ${{ github.head_ref }}
+        run: |
+          echo "PR check running for branch: $BRANCH"
+
+      - name: What happened to the PR?
+        run: |
+          echo "Event is ${{ github.event_name }}"
+          echo "Action is ${{ github.event.action }}"

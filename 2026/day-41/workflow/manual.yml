@@ -1,0 +1,22 @@
+---
+name: Manual deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Where should it go?
+        type: choice
+        options:
+          - staging
+          - production
+        default: staging
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pretend to deploy
+        run: |
+          echo "Deploying to ${{ inputs.environment }}"
+          echo "Started by ${{ github.actor }}"
