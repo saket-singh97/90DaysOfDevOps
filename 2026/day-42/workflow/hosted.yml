@@ -1,0 +1,41 @@
+---
+name: Hosted runners
+
+on:
+  workflow_dispatch:
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Who am I?
+        run: |
+          echo "OS: ${{ runner.os }} (${{ runner.arch }})"
+          echo "Machine name: $(hostname)"
+          echo "User: $(whoami)"
+
+      - name: Tools that come ready
+        run: |
+          docker --version
+          python3 --version
+          node --version
+          git --version
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - name: Who am I?
+        shell: bash
+        run: |
+          echo "OS: ${{ runner.os }} (${{ runner.arch }})"
+          echo "Machine name: $(hostname)"
+          echo "User: $(whoami)"
+
+  mac:
+    runs-on: macos-latest
+    steps:
+      - name: Who am I?
+        run: |
+          echo "OS: ${{ runner.os }} (${{ runner.arch }})"
+          echo "Machine name: $(hostname)"
+          echo "User: $(whoami)"

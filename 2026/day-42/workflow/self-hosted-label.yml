@@ -1,0 +1,20 @@
+---
+name: Self-hosted runner
+
+on:
+  workflow_dispatch:
+
+jobs:
+  laptop:
+    runs-on: [self-hosted, wsl-ubuntu]
+    steps:
+      - name: Where am I?
+        run: |
+          echo "Machine name: $(hostname)"
+          echo "User: $(whoami)"
+          echo "Folder: $(pwd)"
+
+      - name: Leave a file on my laptop
+        run: |
+          echo "Run ${{ github.run_number }} at $(date)" >> ~/from-github.txt
+          cat ~/from-github.txt
