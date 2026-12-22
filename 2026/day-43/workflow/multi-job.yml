@@ -1,0 +1,37 @@
+---
+name: Build test deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      break_build:
+        description: Make the build fail on purpose
+        type: boolean
+        default: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Build
+        run: echo "Building the app"
+
+      - name: Break it on purpose
+        if: inputs.break_build
+        run: |
+          echo "The build broke"
+          exit 1
+
+  test:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Test
+        run: echo "Running tests"
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy
+        run: echo "Deploying"

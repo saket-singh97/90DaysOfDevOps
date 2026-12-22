@@ -1,0 +1,46 @@
+---
+name: Smart pipeline
+
+on:
+  push:
+    branches: ["**"]
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check the workflow files
+        run: yamllint -d relaxed .github/workflows/
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Does hello.sh say the right thing?
+        run: |
+          bash hello.sh
+          test "$(bash hello.sh)" = "Hello SAKET"
+
+  summary:
+    needs: [lint, test]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Push to main
+        if: github.ref_name == 'main'
+        run: echo "This was a push to main"
+
+      - name: Push to a feature branch
+        if: github.ref_name != 'main'
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          echo "This was a push to a feature branch: $BRANCH"
+
+      - name: Commit message
+        env:
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          echo "Commit message: $MESSAGE"

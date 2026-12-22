@@ -1,0 +1,41 @@
+---
+name: If checks
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Where am I?
+        run: echo "Event is ${{ github.event_name }}, ref is ${{ github.ref }}"
+
+      - name: Only on main
+        if: github.ref == 'refs/heads/main'
+        run: echo "This is the main branch"
+
+      - name: A check that fails, but is allowed to
+        id: flaky
+        continue-on-error: true
+        run: |
+          echo "Pretend this check is broken"
+          exit 1
+
+      - name: Only if the check above failed
+        if: steps.flaky.outcome == 'failure'
+        run: echo "The check failed, and the job still goes on"
+
+      - name: Does failure() see it?
+        if: failure()
+        run: echo "failure() is true"
+
+  push-only:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Runs on a push, not on a PR
+        run: echo "This run came from a push"

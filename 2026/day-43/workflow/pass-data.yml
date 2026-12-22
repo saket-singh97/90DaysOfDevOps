@@ -1,0 +1,32 @@
+---
+name: Pass data between jobs
+
+on:
+  workflow_dispatch:
+
+jobs:
+  make-date:
+    runs-on: ubuntu-latest
+    outputs:
+      today: ${{ steps.pick.outputs.today }}
+    steps:
+      - name: Pick today's date
+        id: pick
+        run: echo "today=$(date +%F)" >> "$GITHUB_OUTPUT"
+
+      - name: Also save it as a normal variable
+        run: echo "TODAY=$(date +%F)" >> "$GITHUB_ENV"
+
+      - name: Can this job see the variable?
+        run: echo "TODAY in make-date is '$TODAY'"
+
+  use-date:
+    needs: make-date
+    runs-on: ubuntu-latest
+    steps:
+      - name: Read the output
+        run: |
+          echo "Date from make-date: ${{ needs.make-date.outputs.today }}"
+
+      - name: Can this job see the variable?
+        run: echo "TODAY in use-date is '$TODAY'"
