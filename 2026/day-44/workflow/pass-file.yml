@@ -1,0 +1,36 @@
+---
+name: Pass a file between jobs
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Make a build info file
+        run: |
+          echo "Built from commit ${GITHUB_SHA::7}" > build-info.txt
+          echo "Built at $(date)" >> build-info.txt
+          echo "Built on $(hostname)" >> build-info.txt
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: build-info
+          path: build-info.txt
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Is the file here before download?
+        run: ls build-info.txt || echo "Not here. New machine, empty folder."
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: build-info
+
+      - name: Use the file from job 1
+        run: |
+          cat build-info.txt
+          echo "Deploying on $(hostname)"

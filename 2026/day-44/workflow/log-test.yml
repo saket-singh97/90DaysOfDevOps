@@ -1,0 +1,32 @@
+---
+name: Test my log script
+
+on:
+  push:
+    paths:
+      - "log_analyzer.sh"
+      - "sample.log"
+      - ".github/workflows/log-test.yml"
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Run my Day 20 script
+        run: bash log_analyzer.sh sample.log
+
+      - name: Check the numbers
+        run: |
+          grep "Total errors:     4" log_report_*.txt
+          grep "Line 7: " log_report_*.txt
+
+      - name: Save the report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: log-report
+          path: log_report_*.txt
+          retention-days: 5

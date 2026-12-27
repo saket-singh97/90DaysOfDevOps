@@ -1,0 +1,31 @@
+---
+name: Cache pip
+
+on:
+  workflow_dispatch:
+
+jobs:
+  show:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Bring back pip downloads from last time
+        id: pip-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/pip
+          key: pip-${{ runner.os }}-${{ hashFiles('requirements.txt') }}
+
+      - name: Was it a cache hit?
+        run: echo "cache-hit = ${{ steps.pip-cache.outputs.cache-hit }}"
+
+      - name: Install what show.py needs
+        run: time pip install -r requirements.txt
+
+      - name: Run my Day 38 script
+        run: python show.py surprises.yaml
