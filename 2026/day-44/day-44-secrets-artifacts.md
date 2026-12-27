@@ -73,7 +73,7 @@ gh secret list
 ![secrets set](Screenshot/02-secrets-set.png)
 
 - `DOCKER_TOKEN` now shows a long row of `*`, about 36. That is the length of a real Docker access token (they start with `dckr_pat_`).
-- **My mistake on 22 Dec:** the first time, I pasted my Docker Hub **password** here, not a token. The prompt showed only 11 `*`, far too short for a token. Login still worked, so nothing looked wrong. But a password opens my whole account and can't be limited. A token can be **Read & Write only**, and I can delete it alone without changing my password. So on 27 Dec I made a token and set `DOCKER_TOKEN` again.
+- **My mistake on 22 Dec:** the first time, I pasted my Docker Hub **password** here, not a token. The prompt showed far too few `*` for a token. Login still worked, so nothing looked wrong. But a password opens my whole account and can't be limited. A token can be **Read & Write only**, and I can delete it alone without changing my password. So on 27 Dec I made a token and set `DOCKER_TOKEN` again.
 - I set `MY_SECRET_MESSAGE` again too, with a short practice text (9 `*`).
 - `gh secret list`: `DOCKER_TOKEN` and `MY_SECRET_MESSAGE` updated less than a minute ago, `DOCKER_USERNAME` about 5 days ago. Only names and times, never values.
 - In the same screenshot I started both workflows again with the new secrets: runs `52119209515` (Docker login) and `52119228235` (Secret check).
