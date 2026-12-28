@@ -1,0 +1,32 @@
+---
+name: Docker publish
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    env:
+      IMAGE: saketsingh1810/hello-pipeline
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build the image with two tags
+        run: |
+          SHORT=${GITHUB_SHA::7}
+          docker build --build-arg COMMIT=$SHORT \
+            -t $IMAGE:latest -t $IMAGE:sha-$SHORT web
+          docker images $IMAGE
+
+      - name: Push to Docker Hub, only from main
+        if: github.ref == 'refs/heads/main'
+        env:
+          DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+          DOCKER_TOKEN: ${{ secrets.DOCKER_TOKEN }}
+        run: |
+          echo "$DOCKER_TOKEN" |
+            docker login -u "$DOCKER_USERNAME" --password-stdin
+          docker push --all-tags $IMAGE
+          docker logout

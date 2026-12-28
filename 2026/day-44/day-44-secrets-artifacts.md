@@ -204,7 +204,7 @@ Login Succeeded
 Removing login credentials for https://index.docker.io/v1/
 ```
 
-- `Login Succeeded`: the token works. Day 45 can push images with it.
+- `Login Succeeded`: the token is real. (On [Day 45](../day-45/day-45-docker-cicd.md) I found out it could log in but not push, so I made a new one.)
 - My username and token appear nowhere in the log.
 - The warning says Docker saved the login in a file. That file is gone when the machine is deleted, and `docker logout` removes it even before that.
 
