@@ -1,0 +1,48 @@
+---
+name: Reusable build
+
+on:
+  workflow_call:
+    inputs:
+      app_name:
+        type: string
+        required: true
+      environment:
+        type: string
+        required: false
+        default: staging
+    secrets:
+      docker_token:
+        required: true
+    outputs:
+      build_version:
+        description: version made inside this workflow
+        value: ${{ jobs.build.outputs.build_version }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      build_version: ${{ steps.version.outputs.build_version }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Say what we build
+        env:
+          APP: ${{ inputs.app_name }}
+          TARGET: ${{ inputs.environment }}
+        run: echo "Building $APP for $TARGET"
+
+      - name: Is the token here?
+        env:
+          TOKEN: ${{ secrets.docker_token }}
+        run: |
+          if [ -n "$TOKEN" ]; then
+            echo "Docker token is set: true"
+          else
+            echo "Docker token is set: false"
+          fi
+
+      - name: Make a version
+        id: version
+        run: echo "build_version=v1.0-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"

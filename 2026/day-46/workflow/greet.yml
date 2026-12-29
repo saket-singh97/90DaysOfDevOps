@@ -1,0 +1,29 @@
+---
+name: Greet
+
+on:
+  workflow_dispatch:
+    inputs:
+      name:
+        description: Who should I greet?
+        default: Saket
+      language:
+        type: choice
+        options: [en, hi]
+        default: en
+
+jobs:
+  greet:
+    runs-on: ubuntu-latest
+    steps:
+      # my action lives in this repo, so the runner needs the files first
+      - uses: actions/checkout@v7
+
+      - id: hello
+        uses: ./.github/actions/setup-and-greet
+        with:
+          name: ${{ inputs.name }}
+          language: ${{ inputs.language }}
+
+      - name: Did the action finish?
+        run: echo "greeted = ${{ steps.hello.outputs.greeted }}"

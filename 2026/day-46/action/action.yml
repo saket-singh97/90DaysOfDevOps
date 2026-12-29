@@ -1,0 +1,41 @@
+---
+name: Setup and greet
+description: Say hello in my language, then show the date and runner OS
+
+inputs:
+  name:
+    description: Who to greet
+    required: true
+  language:
+    description: en or hi
+    required: false
+    default: en
+
+outputs:
+  greeted:
+    description: true once the greeting is done
+    value: ${{ steps.done.outputs.greeted }}
+
+runs:
+  using: composite
+  steps:
+    - name: Greet
+      shell: bash
+      env:
+        NAME: ${{ inputs.name }}
+        LANG_CODE: ${{ inputs.language }}
+      run: |
+        case "$LANG_CODE" in
+          hi) echo "Namaste, $NAME!" ;;
+          *) echo "Hello, $NAME!" ;;
+        esac
+
+    - name: Date and runner
+      shell: bash
+      run: |
+        echo "Today is $(date '+%d %b %Y')"
+        echo "Runner OS: $RUNNER_OS"
+
+    - id: done
+      shell: bash
+      run: echo "greeted=true" >> "$GITHUB_OUTPUT"
