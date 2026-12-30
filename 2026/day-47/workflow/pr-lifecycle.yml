@@ -1,0 +1,30 @@
+---
+name: PR lifecycle
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+
+jobs:
+  show:
+    runs-on: ubuntu-latest
+    steps:
+      - name: What happened to the PR?
+        env:
+          ACTION: ${{ github.event.action }}
+          TITLE: ${{ github.event.pull_request.title }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          FROM: ${{ github.head_ref }}
+          TO: ${{ github.base_ref }}
+        run: |
+          echo "Event:  $ACTION"
+          echo "Title:  $TITLE"
+          echo "Author: $AUTHOR"
+          echo "Branch: $FROM -> $TO"
+
+      - name: Only when the PR is merged
+        if: >-
+          github.event.action == 'closed' &&
+          github.event.pull_request.merged == true
+        run: |
+          echo "PR #${{ github.event.number }} was merged into main"

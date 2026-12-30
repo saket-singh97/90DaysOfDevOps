@@ -1,0 +1,20 @@
+---
+name: Skip docs
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+
+      - name: What changed?
+        run: git diff --name-only HEAD~1 HEAD

@@ -1,0 +1,15 @@
+---
+name: Run Tests
+
+on: push
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Does hello.sh say the right thing?
+        run: |
+          bash hello.sh
+          test "$(bash hello.sh)" = "Hello SAKET"

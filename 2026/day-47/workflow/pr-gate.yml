@@ -1,0 +1,58 @@
+---
+name: PR gate
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  file-size-check:
+    runs-on: ubuntu-latest
+    steps:
+      # full history, so I can compare the PR with main
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: No file bigger than 1 MB
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          big=0
+          for f in $(git diff --name-only --diff-filter=AM "$BASE" HEAD); do
+            size=$(stat -c %s "$f")
+            echo "$f: $size bytes"
+            if [ "$size" -gt 1048576 ]; then
+              echo "::error file=$f::$f is bigger than 1 MB"
+              big=1
+            fi
+          done
+          exit $big
+
+  branch-name-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Branch must start with feature/, fix/ or docs/
+        env:
+          BRANCH: ${{ github.head_ref }}
+        run: |
+          case "$BRANCH" in
+            feature/* | fix/* | docs/*)
+              echo "Good branch name: $BRANCH" ;;
+            *)
+              echo "::error::Bad branch name: $BRANCH"
+              exit 1 ;;
+          esac
+
+  pr-body-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Does the PR have a description?
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+        run: |
+          if [ -z "$BODY" ]; then
+            echo "::warning::This PR has no description"
+          else
+            echo "The PR has a description"
+          fi

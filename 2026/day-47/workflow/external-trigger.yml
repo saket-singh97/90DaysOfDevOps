@@ -1,0 +1,18 @@
+---
+name: External trigger
+
+on:
+  repository_dispatch:
+    types: [deploy-request]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Who asked, and for where?
+        env:
+          KIND: ${{ github.event.action }}
+          TARGET: ${{ github.event.client_payload.environment }}
+        run: |
+          echo "Event type: $KIND"
+          echo "Deploy to:  $TARGET"

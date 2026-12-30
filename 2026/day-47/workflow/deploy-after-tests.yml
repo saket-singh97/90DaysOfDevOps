@@ -1,0 +1,31 @@
+---
+name: Deploy after tests
+
+on:
+  workflow_run:
+    workflows: ["Run Tests"]
+    types: [completed]
+    branches: [main]
+
+jobs:
+  deploy:
+    if: github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Tests passed, so deploy
+        env:
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          echo "Run Tests passed for commit ${SHA::7}"
+          echo "Deploying ${SHA::7} (pretend)"
+
+  stop:
+    if: github.event.workflow_run.conclusion != 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Tests did not pass, so no deploy
+        env:
+          RESULT: ${{ github.event.workflow_run.conclusion }}
+        run: |
+          echo "::warning::Run Tests ended with: $RESULT. Not deploying."
+          exit 1

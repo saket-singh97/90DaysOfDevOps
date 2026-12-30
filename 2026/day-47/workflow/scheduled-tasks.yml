@@ -1,0 +1,26 @@
+---
+name: Scheduled tasks
+
+on:
+  schedule:
+    - cron: "30 2 * * 1"  # every Monday, 2:30 AM UTC (8:00 AM IST)
+    - cron: "0 */6 * * *"  # every 6 hours
+  workflow_dispatch:
+
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Which schedule started me?
+        env:
+          CRON: ${{ github.event.schedule }}
+        run: |
+          echo "Schedule: ${CRON:-none, started by hand}"
+
+      - name: Health check
+        env:
+          URL: https://github.com/saket-singh97/github-actions-practice
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" "$URL")
+          echo "Status code: $code"
+          test "$code" = "200"
