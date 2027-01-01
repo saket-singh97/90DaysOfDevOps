@@ -1,0 +1,27 @@
+---
+name: PR pipeline
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize]
+
+jobs:
+  build-test:
+    uses: ./.github/workflows/reusable-build-test.yml
+    with:
+      run_tests: true
+
+  # no Docker job here: a PR only gets tested, nothing is pushed
+  pr-comment:
+    needs: build-test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Summary
+        env:
+          BRANCH: ${{ github.head_ref }}
+          RESULT: ${{ needs.build-test.outputs.test_result }}
+        run: |
+          echo "PR checks passed for branch: $BRANCH"
+          echo "Tests: $RESULT"
+          echo "PR checks passed for \`$BRANCH\`" >> "$GITHUB_STEP_SUMMARY"

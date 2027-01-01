@@ -1,0 +1,48 @@
+---
+name: Health check
+
+on:
+  schedule:
+    - cron: "0 */12 * * *"  # every 12 hours
+  workflow_dispatch:
+
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    env:
+      IMAGE: ${{ vars.DOCKER_USERNAME }}/capstone-app:latest
+    steps:
+      - name: Pull and start the latest image
+        run: |
+          docker pull "$IMAGE"
+          docker run -d --name app -p 8000:8000 "$IMAGE"
+
+      - name: Check /health
+        id: check
+        run: |
+          sleep 5
+          code=$(curl -s -o /dev/null -w "%{http_code}" localhost:8000/health)
+          echo "Status code: $code"
+          curl -s localhost:8000/
+          if [ "$code" = "200" ]; then
+            echo "status=PASSED" >> "$GITHUB_OUTPUT"
+          else
+            echo "status=FAILED" >> "$GITHUB_OUTPUT"
+            exit 1
+          fi
+
+      - name: Report
+        if: always()
+        env:
+          STATUS: ${{ steps.check.outputs.status || 'FAILED' }}
+        run: |
+          {
+            echo "## Health Check Report"
+            echo "- Image: $IMAGE"
+            echo "- Status: $STATUS"
+            echo "- Time: $(date -u)"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Stop and remove the container
+        if: always()
+        run: docker rm -f app

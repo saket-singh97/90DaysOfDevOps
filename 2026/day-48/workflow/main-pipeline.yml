@@ -1,0 +1,38 @@
+---
+name: Main pipeline
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  test:
+    uses: ./.github/workflows/reusable-build-test.yml
+    with:
+      python_version: "3.13"
+      run_tests: true
+
+  docker:
+    needs: test
+    if: needs.test.outputs.test_result == 'passed'
+    uses: ./.github/workflows/reusable-docker.yml
+    with:
+      image_name: ${{ vars.DOCKER_USERNAME }}/capstone-app
+      tag: sha-${{ needs.test.outputs.short_sha }}
+    secrets:
+      docker_token: ${{ secrets.DOCKER_TOKEN }}
+
+  deploy:
+    needs: docker
+    runs-on: ubuntu-latest
+    # production has a rule: I have to approve before this job starts
+    environment:
+      name: production
+      url: https://hub.docker.com/r/${{ vars.DOCKER_USERNAME }}/capstone-app
+    steps:
+      - name: Deploy
+        env:
+          IMAGE_URL: ${{ needs.docker.outputs.image_url }}
+        run: |
+          echo "Deploying image: $IMAGE_URL to production"
+          echo "Deployed \`$IMAGE_URL\`" >> "$GITHUB_STEP_SUMMARY"

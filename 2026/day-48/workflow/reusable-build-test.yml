@@ -1,0 +1,51 @@
+---
+name: Reusable build and test
+
+on:
+  workflow_call:
+    inputs:
+      python_version:
+        type: string
+        default: "3.13"
+      run_tests:
+        type: boolean
+        default: true
+    outputs:
+      test_result:
+        description: passed, failed or skipped
+        value: ${{ jobs.build-test.outputs.test_result }}
+      short_sha:
+        description: first 7 characters of the commit id
+        value: ${{ jobs.build-test.outputs.short_sha }}
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    outputs:
+      test_result: ${{ steps.tests.outputs.test_result || 'skipped' }}
+      short_sha: ${{ steps.sha.outputs.short_sha }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ inputs.python_version }}
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run the tests
+        id: tests
+        if: inputs.run_tests
+        run: |
+          if python -m unittest -v; then
+            echo "test_result=passed" >> "$GITHUB_OUTPUT"
+          else
+            echo "test_result=failed" >> "$GITHUB_OUTPUT"
+            exit 1
+          fi
+
+      - name: Short commit id
+        id: sha
+        run: echo "short_sha=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"

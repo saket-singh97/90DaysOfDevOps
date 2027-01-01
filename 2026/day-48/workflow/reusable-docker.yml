@@ -1,0 +1,52 @@
+---
+name: Reusable Docker build and push
+
+on:
+  workflow_call:
+    inputs:
+      image_name:
+        description: like myuser/myapp
+        type: string
+        required: true
+      tag:
+        type: string
+        required: true
+    secrets:
+      docker_token:
+        required: true
+    outputs:
+      image_url:
+        description: the full image path with the tag
+        value: ${{ jobs.docker.outputs.image_url }}
+
+jobs:
+  docker:
+    runs-on: ubuntu-latest
+    outputs:
+      image_url: ${{ steps.push.outputs.image_url }}
+    env:
+      IMAGE: ${{ inputs.image_name }}
+      TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+
+      # the user name is the part of the image name before the /
+      - name: Log in to Docker Hub
+        env:
+          TOKEN: ${{ secrets.docker_token }}
+        run: echo "$TOKEN" | docker login -u "${IMAGE%%/*}" --password-stdin
+
+      - name: Build with 2 tags
+        run: |
+          docker build --build-arg COMMIT="${TAG#sha-}" \
+            -t "$IMAGE:$TAG" -t "$IMAGE:latest" .
+
+      - name: Push
+        id: push
+        run: |
+          docker push --all-tags "$IMAGE"
+          echo "image_url=docker.io/$IMAGE:$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Log out
+        if: always()
+        run: docker logout
